@@ -1,4 +1,4 @@
-# Fate · Carnet de musculation
+# Fate · Carnet 
 
 Fate V1 permet de noter ses séries pendant l’entraînement, de gérer le repos et de suivre ses performances d’une séance à l’autre. L’interface est en français et s’adapte aux écrans de téléphone et d’ordinateur.
 
