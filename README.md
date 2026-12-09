@@ -8,6 +8,10 @@ Depuis GitHub, choisis **Code → Download ZIP**, décompresse le dossier et ouv
 
 Pour une première séance, sélectionne **Squat**, saisis **20 kg** et **8 répétitions**, puis appuie sur **Valider la série**. Le repos démarre automatiquement. Après ta dernière série, choisis **Terminer la séance** pour ouvrir ton bilan.
 
+## Préparer ma séance
+
+Dans **Séance**, ouvre **Préparer ma séance**, indique ton matériel et choisis 15, 30 ou 45 minutes. Fate propose une liste de mouvements et un nombre indicatif de séries. **Choisir** ouvre le mouvement dans le formulaire. Ajuste tes valeurs, puis appuie sur **Valider la série** pour l’enregistrer.
+
 ## Options de séance
 
 | Option | Fonctionnement |

@@ -55,3 +55,36 @@ el('share').onclick=async()=>{const text='Fate — '+el('summary').textContent;t
 el('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
 window.addEventListener('storage',e=>{if(e.key===key){state=read();render()}});
 render();recall(true);setInterval(clock,500);
+
+const routines = {
+  body: ['Squat', 'Pompes', 'Gainage', 'Fentes'],
+  weights: ['Squat', 'Rowing haltère', 'Développé épaules', 'Fentes', 'Gainage'],
+  gym: ['Squat', 'Développé couché', 'Rowing haltère', 'Soulevé de terre', 'Gainage']
+};
+
+function showSuggestions() {
+  const minutes = Number(el('duration').value);
+  const moves = routines[el('equipment').value].slice(0, minutes === 15 ? 3 : 5);
+  const rounds = minutes === 45 ? 3 : 2;
+  const list = el('suggestions');
+  list.replaceChildren();
+  for (const name of moves) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.textContent = name + ' · ' + rounds + ' séries';
+    const choose = document.createElement('button');
+    choose.textContent = 'Choisir';
+    choose.setAttribute('aria-label', 'Choisir ' + name);
+    choose.onclick = () => {
+      el('exercise').value = name;
+      recall(true);
+      if (el('equipment').value === 'body') el('kg').value = 0;
+      el('exercise').focus();
+    };
+    row.append(choose);
+    list.append(row);
+  }
+}
+el('duration').onchange = showSuggestions;
+el('equipment').onchange = showSuggestions;
+showSuggestions();
