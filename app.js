@@ -52,7 +52,10 @@ function plot(){
 }
 el('metric').onchange=plot;
 function render(){
- el('count').textContent=state.active.length+' série(s) dans cette séance';
+ el('count').textContent = state.active.length;
+ el('moveCount').textContent = new Set(state.active.map(set => set.name)).size;
+ const volume = state.active.reduce((sum, set) => sum + (set.unit === 'reps' ? set.kg * set.n : 0), 0);
+ el('volume').textContent = volume.toLocaleString('fr-FR');
  const rows=el('rows');rows.replaceChildren();if(!state.active.length)rows.textContent='Ta première série apparaîtra ici.';
  for(const set of state.active){const row=document.createElement('div');row.className='row';row.textContent=set.name+' · '+describe(set);
  const remove=document.createElement('button');remove.textContent='Retirer';remove.onclick=()=>change(s=>{s.active=s.active.filter(x=>x.id!==set.id)});row.append(remove);rows.append(row)}
