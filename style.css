@@ -179,3 +179,30 @@ select,.stepper { min-height:42px; border-radius:9px; }
   .timer button { grid-column:1/-1; margin-top:4px; }
   input,select,.fae-card textarea { font-size:16px; }
 }
+
+/* Brand introduction on each page load. */
+.opening {
+  position:fixed; inset:0; z-index:20; display:grid; place-items:center;
+  pointer-events:none; background:#0b1525; color:#bcd9ff;
+  animation:opening-out 1.8s both;
+}
+.opening-mark { display:grid; justify-items:center; gap:14px; }
+.opening-mark svg { width:clamp(112px,20vw,156px); display:block; }
+.opening-mark strong {
+  color:#f2f6ff; font-size:26px; letter-spacing:.32em; padding-left:.32em;
+  animation:opening-name .65s ease-out both;
+}
+.petal { animation:opening-bloom .95s cubic-bezier(.16,.76,.22,1) var(--delay) both; }
+@keyframes opening-bloom {
+  from { opacity:0; transform:rotate(-30deg) scale(.12,.25); }
+  to { opacity:1; transform:rotate(0) scale(1); }
+}
+@keyframes opening-name { from { opacity:.15; transform:translateY(4px); } }
+@keyframes opening-out {
+  0%,76% { opacity:1; visibility:visible; }
+  100% { opacity:0; visibility:hidden; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .opening { display:none; }
+  .opening-mark strong,.petal { animation:none; }
+}
