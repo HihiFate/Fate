@@ -36,6 +36,14 @@ Le carnet compte les séances terminées et affiche un jalon après la première
 
 Le carnet utilise le stockage local du navigateur sur l’appareil utilisé. Reviens avec le même navigateur et à la même adresse pour retrouver ta séance en cours et ton historique. Effacer les données du site peut supprimer le carnet.
 
+## Refaire une séance
+
+Dans **Progression**, **Refaire cette séance** affiche les séries du dernier bilan dans leur ordre d’origine. **Reprendre** remplit le formulaire. Chaque nouvelle série compte après validation.
+
+## Coach GPT local (optionnel)
+
+Avec Node.js 20 ou plus récent, définis la variable d’environnement `OPENAI_API_KEY` sur ton ordinateur, puis lance `node server.mjs` depuis le dossier du projet. Ouvre http://127.0.0.1:8787 et choisis **Demander au coach GPT**. Le serveur lit la clé et envoie uniquement la question et l’exercice à OpenAI. Les appels utilisent ton quota API. Le modèle par défaut est `gpt-4.1-mini` et peut être configuré via `OPENAI_MODEL`. Le carnet fonctionne aussi en ouvrant simplement `index.html`.
+
 ## Suite envisagée
 
-Le coach conversationnel GPT, les comptes avec synchronisation entre appareils, les groupes privés et les publications photo font partie des pistes pour les prochaines versions.
+Les comptes avec synchronisation entre appareils, les groupes privés et les publications photo font partie des pistes pour les prochaines versions.

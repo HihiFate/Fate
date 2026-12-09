@@ -30,7 +30,7 @@ el('form').onsubmit=e=>{e.preventDefault();const set={id:crypto.randomUUID(),nam
 el('rest').onchange=()=>change(s=>{s.rest=Number(el('rest').value);s.end=0});
 el('toggle').onclick=()=>change(s=>{s.end=s.end>Date.now()?0:Date.now()+s.rest*1000});
 function clock(){const left=Math.max(0,Math.ceil((state.end-Date.now())/1000));const t=state.end?left:state.rest;el('clock').value=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');el('toggle').textContent=left?'Arrêter le repos':state.end?'Relancer le repos':'Lancer le repos'}
-el('finish').onclick=()=>{if(change(s=>{if(s.active.length){s.sessions.push({at:Date.now(),sets:s.active});s.active=[];s.end=0}}))view(true)};
+el('finish').onclick=()=>{if(change(s=>{if(s.active.length){s.sessions.push({at:Date.now(),sets:s.active});s.active=[];s.end=0;el('replayPanel').hidden=true}}))view(true)};
 function metric(set){return set.name+' · '+(set.unit==='s'?set.kg+' kg · durée':set.n+' rép. · charge')}
 function plot(){
  const selection=el('metric').value;
@@ -52,7 +52,7 @@ function render(){
  el('finish').disabled=!state.active.length;el('rest').value=state.rest;clock();recall(false);
  const prev=el('metric').value;el('metric').replaceChildren();for(const m of new Set(history().map(metric)))el('metric').add(new Option(m,m));if([...el('metric').options].some(o=>o.value===prev))el('metric').value=prev;plot();
  const total=state.sessions.length;el('reward').textContent=total?total+' séance(s) terminée(s) · '+(total>=10?'Jalon : 10 séances':'Jalon : première séance'):'Ton historique commence ici.';
- const last=state.sessions.at(-1);el('summary').textContent=last?'Séance du '+date(last.at)+' · '+last.sets.length+' série(s) · '+new Set(last.sets.map(x=>x.name)).size+' exercice(s).':'Aucune séance terminée.';el('share').disabled=!last;
+ const last=state.sessions.at(-1);el('summary').textContent=last?'Séance du '+date(last.at)+' · '+last.sets.length+' série(s) · '+new Set(last.sets.map(x=>x.name)).size+' exercice(s).':'Aucune séance terminée.';el('share').disabled=!last;el('repeat').disabled=!last;
 }
 el('share').onclick=async()=>{const text='Fate — '+el('summary').textContent;try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);el('status').textContent='Bilan copié.'}}catch(e){if(e.name!=='AbortError')el('status').textContent='Tu peux copier le texte du bilan.'}};
 el('today').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();
@@ -100,3 +100,65 @@ for (const button of document.querySelectorAll('.stepper button')) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   };
 }
+
+el('repeat').onclick = () => {
+  const list = el('replayRows');
+  list.replaceChildren();
+  for (const [index, set] of state.sessions.at(-1).sets.entries()) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.textContent = (index + 1) + '. ' + set.name + ' · ' + describe(set);
+    const choose = document.createElement('button');
+    choose.textContent = 'Reprendre';
+    choose.onclick = () => {
+      el('exercise').value = set.name;
+      el('kg').value = set.kg;
+      el('amount').value = set.n;
+      el('unit').value = set.unit;
+      recall(false);
+      el('kg').focus();
+    };
+    row.append(choose);
+    list.append(row);
+  }
+  view(false);
+  el('replayPanel').hidden = false;
+  el('replayPanel').scrollIntoView({block:'start'});
+};
+el('closeReplay').onclick = () => { el('replayPanel').hidden = true; };
+
+el('ask').onsubmit = async event => {
+  event.preventDefault();
+  const question = el('question').value.trim();
+  if (!question || el('sendQuestion').disabled) return;
+  el('applyMove').hidden = true;
+  el('sendQuestion').disabled = true;
+  el('answer').textContent = 'Le coach prépare sa réponse…';
+  try {
+    if (location.protocol === 'file:') throw new Error('local');
+    const response = await fetch('/api/coach', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({question, exercise:el('exercise').value})
+    });
+    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('local');
+    const result = await response.json();
+    if (!response.ok) {
+      el('answer').textContent = result.error || 'Coach indisponible. Réessaie plus tard.';
+      return;
+    }
+    el('answer').textContent = result.answer;
+    if (names.includes(result.exercise)) {
+      const apply = el('applyMove');
+      apply.textContent = 'Choisir ' + result.exercise;
+      apply.hidden = false;
+      apply.onclick = () => {
+        el('exercise').value = result.exercise;
+        recall(true);
+        el('exercise').focus();
+        apply.hidden = true;
+      };
+    }
+  } catch {
+    el('answer').textContent = 'Pour utiliser le coach, lance le serveur local avec une clé API (voir le README).';
+  } finally { el('sendQuestion').disabled = false; }
+};
