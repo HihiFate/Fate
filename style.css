@@ -59,3 +59,24 @@ summary { cursor: pointer; }
   @keyframes reveal { from { opacity: .4; transform: translateY(4px); } }
   @keyframes series-added { from { background-color: #dcead4; transform: translateY(4px); } }
 }
+
+#fae { max-width: 760px; margin: auto; }
+.fae-card textarea { width:100%; resize:vertical; font:inherit; border:1px solid #bec3b9; border-radius:14px; padding:14px; background:#f9faf7; }
+.topics,.actions { display:flex; flex-wrap:wrap; gap:8px; }
+.topics button { border-radius:24px; background:#eff3ea; color:#35452f; }
+.actions { margin-top:12px; }
+#sendQuestion { background:#242a24; color:white; }
+.journal-entry { padding:16px 0; border-top:1px solid #d5d9d1; overflow-wrap:anywhere; }
+.journal-entry p,.journal-entry blockquote { white-space:pre-wrap; }
+.journal-entry blockquote { border-left:3px solid #829576; margin:12px 0; padding-left:16px; }
+@media(max-width:480px){header{flex-wrap:wrap;gap:6px}nav button{padding:10px 8px}}
+
+#faeBubble { position:fixed; z-index:5; right:max(16px, env(safe-area-inset-right)); bottom:max(16px, env(safe-area-inset-bottom)); width:58px; height:58px; padding:0; border-radius:50%; background:#253226; color:white; border:2px solid #d5e0cc; box-shadow:0 4px 16px #17221833; touch-action:none; user-select:none; cursor:grab; }
+#faeBubble:active { cursor:grabbing; transform:none; }
+#fae { position:fixed; inset:auto 12px 12px auto; margin:0; width:min(440px,calc(100vw - 24px)); max-height:84dvh; overflow:auto; overscroll-behavior:contain; border:1px solid #c8cfc4; border-radius:20px; padding:18px; background:#f3f4ef; color:#171a18; box-shadow:0 12px 48px #10201533; }
+#fae::backdrop { background:#151c182b; }
+#fae .hero { padding:8px 0; }
+#fae .hero h1 { font-size:48px; }
+#closeFae { float:right; }
+#fae article { clear:both; padding:16px; }
+footer { padding-bottom:72px; }

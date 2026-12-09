@@ -12,8 +12,15 @@ function change(edit){
 const date = value => new Date(value).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
 const describe = set => set.kg+' kg · '+set.n+(set.unit==='s'?' s':' rép.');
 const history = () => state.sessions.flatMap(session=>session.sets);
-function view(progress){el('work').hidden=progress;el('progress').hidden=!progress;el('train').setAttribute('aria-pressed',String(!progress));el('stats').setAttribute('aria-pressed',String(progress));el('status').textContent=''}
-el('train').onclick=()=>view(false);el('stats').onclick=()=>view(true);
+function view(page) {
+  for (const [section, tab] of [['work','train'], ['progress','stats']]) {
+    el(section).hidden = page !== section;
+    el(tab).setAttribute('aria-pressed', String(page === section));
+  }
+  el('status').textContent = '';
+}
+
+el('train').onclick=()=>view('work');el('stats').onclick=()=>view('progress');
 names.forEach(name=>el('exercise').add(new Option(name,name)));
 function recall(fill){
   const last=[...history(),...state.active].reverse().find(s=>s.name===el('exercise').value);
@@ -30,7 +37,7 @@ el('form').onsubmit=e=>{e.preventDefault();const set={id:crypto.randomUUID(),nam
 el('rest').onchange=()=>change(s=>{s.rest=Number(el('rest').value);s.end=0});
 el('toggle').onclick=()=>change(s=>{s.end=s.end>Date.now()?0:Date.now()+s.rest*1000});
 function clock(){const left=Math.max(0,Math.ceil((state.end-Date.now())/1000));const t=state.end?left:state.rest;el('clock').value=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');el('toggle').textContent=left?'Arrêter le repos':state.end?'Relancer le repos':'Lancer le repos'}
-el('finish').onclick=()=>{if(change(s=>{if(s.active.length){s.sessions.push({at:Date.now(),sets:s.active});s.active=[];s.end=0;el('replayPanel').hidden=true}}))view(true)};
+el('finish').onclick=()=>{if(change(s=>{if(s.active.length){s.sessions.push({at:Date.now(),sets:s.active});s.active=[];s.end=0;el('replayPanel').hidden=true}}))view('progress')};
 function metric(set){return set.name+' · '+(set.unit==='s'?set.kg+' kg · durée':set.n+' rép. · charge')}
 function plot(){
  const selection=el('metric').value;
@@ -121,44 +128,133 @@ el('repeat').onclick = () => {
     row.append(choose);
     list.append(row);
   }
-  view(false);
+  view('work');
   el('replayPanel').hidden = false;
   el('replayPanel').scrollIntoView({block:'start'});
 };
 el('closeReplay').onclick = () => { el('replayPanel').hidden = true; };
 
+
+const entryPrefix = 'fate.fae.entry.';
+function notebook() {
+  return Object.keys(localStorage).filter(key => key.startsWith(entryPrefix))
+    .map(key => JSON.parse(localStorage.getItem(key))).sort((a,b) => a.time - b.time);
+}
+function renderNotebook() {
+  const list = el('entries');
+  list.replaceChildren();
+  const entries = notebook();
+  if (!entries.length) list.textContent = 'Tes notes et tes échanges apparaîtront ici.';
+  for (const entry of entries.reverse()) {
+    const row = document.createElement('section');
+    row.className = 'journal-entry';
+    const title = document.createElement('strong');
+    title.textContent = (entry.answer ? 'Échange avec Fae' : 'Note privée') + ' · ' + new Date(entry.time).toLocaleString('fr-FR');
+    const question = document.createElement('p');
+    question.textContent = entry.question;
+    row.append(title, question);
+    if (entry.answer) {
+      const answer = document.createElement('blockquote');
+      answer.textContent = entry.answer;
+      row.append(answer);
+    }
+    const remove = document.createElement('button');
+    remove.textContent = 'Supprimer';
+    remove.onclick = () => {
+      if (confirm('Supprimer cette entrée du carnet sur cet appareil ?')) {
+        localStorage.removeItem(entryPrefix + entry.id);
+        renderNotebook();
+      }
+    };
+    row.append(remove);
+    list.append(row);
+  }
+}
+function keepEntry(question, answer = '') {
+  const id = crypto.randomUUID();
+  localStorage.setItem(entryPrefix + id, JSON.stringify({id, time:Date.now(), question, answer}));
+  renderNotebook();
+}
+window.addEventListener('storage', event => {
+  if (el('fae').open && (!event.key || event.key.startsWith(entryPrefix))) renderNotebook();
+});
+for (const topic of document.querySelectorAll('[data-prompt]')) {
+  topic.onclick = () => { el('question').value = topic.dataset.prompt; el('question').focus(); };
+}
+el('saveNote').onclick = () => {
+  const question = el('question').value.trim();
+  if (!question) { el('question').focus(); return; }
+  try {
+    keepEntry(question);
+    el('question').value = '';
+    el('faeStatus').textContent = 'Note enregistrée sur cet appareil.';
+  } catch { el('faeStatus').textContent = 'Stockage indisponible. Copie ta note pour la conserver.'; }
+};
 el('ask').onsubmit = async event => {
   event.preventDefault();
   const question = el('question').value.trim();
   if (!question || el('sendQuestion').disabled) return;
-  el('applyMove').hidden = true;
   el('sendQuestion').disabled = true;
-  el('answer').textContent = 'Le coach prépare sa réponse…';
+  el('faeStatus').textContent = 'Fae prépare sa réponse…';
   try {
-    if (location.protocol === 'file:') throw new Error('local');
-    const response = await fetch('/api/coach', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({question, exercise:el('exercise').value})
-    });
-    if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('local');
+    if (location.protocol === 'file:') throw new Error();
+    const history = notebook().filter(entry => entry.answer).slice(-2)
+      .map(entry => ({question:entry.question, answer:entry.answer.slice(0,3200)}));
+    const response = await fetch('/api/fae', {method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question, history})});
     const result = await response.json();
-    if (!response.ok) {
-      el('answer').textContent = result.error || 'Coach indisponible. Réessaie plus tard.';
-      return;
-    }
-    el('answer').textContent = result.answer;
-    if (names.includes(result.exercise)) {
-      const apply = el('applyMove');
-      apply.textContent = 'Choisir ' + result.exercise;
-      apply.hidden = false;
-      apply.onclick = () => {
-        el('exercise').value = result.exercise;
-        recall(true);
-        el('exercise').focus();
-        apply.hidden = true;
-      };
-    }
-  } catch {
-    el('answer').textContent = 'Pour utiliser le coach, lance le serveur local avec une clé API (voir le README).';
-  } finally { el('sendQuestion').disabled = false; }
+    if (!response.ok) { el('faeStatus').textContent = result.error; return; }
+    try { keepEntry(question, result.answer); }
+    catch { el('faeStatus').textContent = 'Réponse non enregistrée : ' + result.answer; return; }
+    if (el('question').value.trim() === question) el('question').value = '';
+    el('faeStatus').textContent = 'Réponse ajoutée au carnet.';
+  } catch { el('faeStatus').textContent = 'Fae est indisponible. Vérifie le serveur local ou garde ton texte comme note privée.'; }
+  finally { el('sendQuestion').disabled = false; }
 };
+
+const bubble = el('faeBubble');
+const positionKey = 'fate.fae.position';
+let position;
+try { position = JSON.parse(localStorage.getItem(positionKey)); } catch {}
+function placeBubble(x, y) {
+  const maxX = Math.max(8, document.documentElement.clientWidth - bubble.offsetWidth - 8);
+  const maxY = Math.max(8, window.innerHeight - bubble.offsetHeight - 8);
+  const left = Math.min(maxX, Math.max(8, x));
+  const top = Math.min(maxY, Math.max(8, y));
+  Object.assign(bubble.style, {left:left+'px', top:top+'px', right:'auto', bottom:'auto'});
+  return {x:left/maxX, y:top/maxY};
+}
+function restoreBubble() {
+  if (Number.isFinite(position?.x) && Number.isFinite(position?.y)) {
+    placeBubble(position.x * (document.documentElement.clientWidth - bubble.offsetWidth - 8),
+      position.y * (window.innerHeight - bubble.offsetHeight - 8));
+  }
+}
+restoreBubble();
+window.addEventListener('resize', restoreBubble);
+let drag;
+let moved = false;
+bubble.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  const box = bubble.getBoundingClientRect();
+  moved = false;
+  drag = {id:event.pointerId, x:event.clientX, y:event.clientY, left:box.left, top:box.top};
+  bubble.setPointerCapture(event.pointerId);
+};
+bubble.onpointermove = event => {
+  if (drag?.id !== event.pointerId) return;
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  if (!moved && Math.hypot(dx,dy) < 6) return;
+  moved = true;
+  position = placeBubble(drag.left + dx, drag.top + dy);
+};
+bubble.onlostpointercapture = () => {
+  drag = null;
+  if (moved) { try { localStorage.setItem(positionKey, JSON.stringify(position)); } catch {} }
+};
+bubble.onclick = event => {
+  if (moved && event.detail) { moved = false; return; }
+  renderNotebook();
+  el('fae').showModal();
+};
+el('closeFae').onclick = () => el('fae').close();

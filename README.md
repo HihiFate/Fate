@@ -40,9 +40,11 @@ Le carnet utilise le stockage local du navigateur sur l’appareil utilisé. Rev
 
 Dans **Progression**, **Refaire cette séance** affiche les séries du dernier bilan dans leur ordre d’origine. **Reprendre** remplit le formulaire. Chaque nouvelle série compte après validation.
 
-## Coach GPT local (optionnel)
+## Fae · carnet personnel
 
-Avec Node.js 20 ou plus récent, définis la variable d’environnement `OPENAI_API_KEY` sur ton ordinateur, puis lance `node server.mjs` depuis le dossier du projet. Ouvre http://127.0.0.1:8787 et choisis **Demander au coach GPT**. Le serveur lit la clé et envoie uniquement la question et l’exercice à OpenAI. Les appels utilisent ton quota API. Le modèle par défaut est `gpt-4.1-mini` et peut être configuré via `OPENAI_MODEL`. Le carnet fonctionne aussi en ouvrant simplement `index.html`.
+Appuie sur la bulle **Fae** en bas de l’écran pour écrire une note privée ou poser une question sur les repas, le sommeil, l’entraînement ou la santé en général. Fais glisser la bulle pour la déplacer. Sa position est mémorisée sur cet appareil. Ferme le carnet pour retrouver ta séance. Les notes et les réponses sont enregistrées dans le navigateur. Tu peux supprimer chaque entrée. Les notes privées fonctionnent hors ligne et ne sont jamais incluses dans les demandes au modèle.
+
+Pour activer les réponses GPT, définis `OPENAI_API_KEY` dans ton environnement et lance `node server.mjs` (Node.js 20+), puis ouvre http://127.0.0.1:8787. **Demander à Fae** transmet à OpenAI la question et jusqu’à deux échanges récents. Les appels utilisent ton quota API. Le modèle par défaut est `gpt-4.1-mini`, configurable via `OPENAI_MODEL`. Le carnet d’entraînement reste indépendant.
 
 ## Suite envisagée
 
