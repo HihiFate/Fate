@@ -258,3 +258,17 @@ bubble.onclick = event => {
   el('fae').showModal();
 };
 el('closeFae').onclick = () => el('fae').close();
+
+applyTheme();
+systemTheme.addEventListener('change', applyTheme);
+el('themeSwitch').onclick = () => {
+  preferredTheme = document.documentElement.dataset.theme === 'night' ? 'day' : 'night';
+  try { localStorage.setItem('fate.theme', preferredTheme); } catch {}
+  applyTheme();
+};
+window.addEventListener('storage', event => {
+  if (event.key === 'fate.theme' || event.key === null) {
+    preferredTheme = event.newValue;
+    applyTheme();
+  }
+});

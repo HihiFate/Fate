@@ -80,3 +80,43 @@ summary { cursor: pointer; }
 #closeFae { float:right; }
 #fae article { clear:both; padding:16px; }
 footer { padding-bottom:72px; }
+
+#themeSwitch { border:1px solid #63717a; border-radius:24px; padding:7px 12px; }
+#themeSwitch span { font-size:1.15em; }
+:root { color-scheme:light; }
+[data-theme="night"] {
+  color-scheme:dark;
+  --canvas:#0d192b;
+  --surface:#16263c;
+  --field:#1c304a;
+  --line:#425b79;
+  --ink:#edf4ff;
+  --muted:#b3c5dc;
+  --accent:#9dc8ff;
+}
+[data-theme="night"] :is(body,#fae) { background:var(--canvas); color:var(--ink); }
+[data-theme="night"] header { background:#0a1424; }
+[data-theme="night"] article { background:var(--surface); border-color:var(--line); }
+[data-theme="night"] .timer { background:#1b3555; }
+[data-theme="night"] :is(.hero p,.hint,footer,nav button) { color:var(--muted); }
+[data-theme="night"] .hero h1 span { color:var(--accent); }
+[data-theme="night"] :is(button,input,select,.stepper,.fae-card textarea) {
+  background-color:var(--field); border-color:var(--line); color:var(--ink);
+}
+[data-theme="night"] select {
+  color-scheme:dark;
+  background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%);
+}
+[data-theme="night"] .stepper :is(input,button), [data-theme="night"] nav button { background:transparent; }
+[data-theme="night"] .stepper button:hover, [data-theme="night"] nav button[aria-pressed=true] { background:#304b70; color:white; }
+[data-theme="night"] :is(.primary,#sendQuestion,#faeBubble) { background:var(--accent); color:#102139; }
+[data-theme="night"] :is(.row,.journal-entry,#fae) { border-color:var(--line); }
+[data-theme="night"] .journal-entry blockquote { border-color:var(--accent); }
+[data-theme="night"] :focus-visible, [data-theme="night"] .stepper:focus-within { outline-color:var(--accent); }
+[data-theme="night"] #chart polyline { stroke:var(--accent); }
+[data-theme="night"] #chart circle { fill:var(--ink); }
+[data-theme="night"] #fae::backdrop { background:#050b1580; }
+@media (prefers-reduced-motion:no-preference) {
+  [data-theme="night"] .just-added { animation-name:night-series; }
+  @keyframes night-series { from { background-color:#294b70; transform:translateY(4px); } }
+}
