@@ -23,7 +23,10 @@ function recall(fill){
 }
 el('exercise').onchange=()=>recall(true);el('unit').onchange=()=>recall(false);
 el('form').onsubmit=e=>{e.preventDefault();const set={id:crypto.randomUUID(),name:el('exercise').value,kg:Number(el('kg').value),n:Number(el('amount').value),unit:el('unit').value};
- if(change(s=>{s.active.push(set);s.end=Date.now()+s.rest*1000}))el('status').textContent='Série enregistrée. Repos lancé.'};
+ if(change(s=>{s.active.push(set);s.end=Date.now()+s.rest*1000})) {
+   el('rows').lastElementChild.classList.add('just-added');
+   el('status').textContent='Série enregistrée. Repos lancé.';
+ }};
 el('rest').onchange=()=>change(s=>{s.rest=Number(el('rest').value);s.end=0});
 el('toggle').onclick=()=>change(s=>{s.end=s.end>Date.now()?0:Date.now()+s.rest*1000});
 function clock(){const left=Math.max(0,Math.ceil((state.end-Date.now())/1000));const t=state.end?left:state.rest;el('clock').value=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');el('toggle').textContent=left?'Arrêter le repos':state.end?'Relancer le repos':'Lancer le repos'}
@@ -88,3 +91,12 @@ function showSuggestions() {
 el('duration').onchange = showSuggestions;
 el('equipment').onchange = showSuggestions;
 showSuggestions();
+
+for (const button of document.querySelectorAll('.stepper button')) {
+  button.onclick = () => {
+    const input = el(button.dataset.field);
+    if (button.dataset.step === '1') input.stepUp();
+    else input.stepDown();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  };
+}
